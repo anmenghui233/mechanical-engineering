@@ -342,6 +342,7 @@
     var idx = -1;
     if (r.qid != null) idx = ids.indexOf(r.qid);
     if (idx < 0 && S.last && S.last.sec === r.sec) idx = ids.indexOf(S.last.qid);
+    if (idx < 0 && r.sec === 'random' && cur && cur.sec === 'random' && cur.qid != null) idx = ids.indexOf(cur.qid);
     if (idx < 0) {
       idx = -1;
       for (var k = 0; k < ids.length; k++) { if (!S.ans[ids[k]]) { idx = k; break; } }
@@ -707,7 +708,7 @@
     }
     var sel = pool.slice(0, Math.min(n, pool.length));
     try { sessionStorage.setItem('me_rand', JSON.stringify(sel)); } catch (e) {}
-    lastListKey = null; lastList = null;
+    lastListKey = null; lastList = null; cur = null;
     location.hash = '#/practice/random';
   }
 
