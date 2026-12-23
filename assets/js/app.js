@@ -29,7 +29,7 @@
 
   // ---------------------------------------------------------------- 状态
   function defaultState() {
-    return { ans: {}, fav: [], last: null, set: { autoNext: false }, theme: 'light' };
+    return { ans: {}, fav: [], last: null, theme: 'light' };
   }
 
   function loadState() {
@@ -42,7 +42,7 @@
           s = Object.assign(s, o);
           s.ans = s.ans || {};
           s.fav = Array.isArray(s.fav) ? s.fav : [];
-          s.set = Object.assign({ autoNext: false }, s.set || {});
+          delete s.set;
         }
       }
     } catch (e) {}
@@ -386,8 +386,6 @@
       '</div>' +
       '<span class="ppos">' + (idx + 1) + ' / ' + ids.length + '</span>' +
       '<div class="pacts">' +
-        ((q.k === 'single' || q.k === 'multi' || q.k === 'judge') ?
-          '<button class="iconbtn auto-toggle' + (S.set.autoNext ? ' on' : '') + '" type="button" data-act="auto-next" aria-pressed="' + (S.set.autoNext ? 'true' : 'false') + '" title="答对后自动进入下一题">自动下一题</button>' : '') +
         '<button class="iconbtn' + (isFav ? ' on' : '') + '" type="button" data-act="toggle-fav" title="收藏 (F)" aria-label="收藏">★</button>' +
         '<button class="iconbtn" type="button" data-act="palette" title="题卡 (P)" aria-label="题卡">▦</button>' +
         '<button class="iconbtn" type="button" data-act="settings" title="设置" aria-label="设置">⚙</button>' +
@@ -610,9 +608,6 @@
     S.ans[q.id] = { a: selArr.slice(), ok: ok, t: Date.now() };
     save();
     render(false);
-    if (ok && S.set.autoNext && cur && cur.idx < cur.ids.length - 1) {
-      setTimeout(function () { goSibling(1); }, 650);
-    }
   }
 
   function onOpt(i) {
@@ -651,9 +646,6 @@
     S.ans[q.id] = { a: String(v).trim(), ok: ok, t: Date.now() };
     save();
     render(false);
-    if (ok && S.set.autoNext && cur && cur.idx < cur.ids.length - 1) {
-      setTimeout(function () { goSibling(1); }, 650);
-    }
   }
 
   function submitMatch() {
@@ -755,10 +747,6 @@
         '<div class="modal-head"><h3>设置</h3>' +
           '<button class="iconbtn" type="button" data-act="close-overlay" aria-label="关闭">✕</button></div>' +
         '<div class="modal-body">' +
-          '<div class="setting-row">' +
-            '<div><div>答对后自动下一题</div><div class="setting-desc">答对后约 0.6 秒自动切换到下一题</div></div>' +
-            '<label class="switch"><input type="checkbox" data-setting="autoNext"' + (S.set.autoNext ? ' checked' : '') + '><span></span></label>' +
-          '</div>' +
           '<div class="setting-row">' +
             '<div><div>清空当前章节进度</div><div class="setting-desc">删除「' + esc(secName(cur.sec)) + '」的答题记录</div></div>' +
             '<button class="btn btn-sm btn-danger" type="button" data-act="reset-sec">清空本章</button>' +
@@ -938,13 +926,6 @@
     if (act === 'redo') { redoQuestion(); return; }
     if (act === 'peek') { togglePeek(); return; }
     if (act === 'toggle-fav') { toggleFav(); return; }
-    if (act === 'auto-next') {
-      S.set.autoNext = !S.set.autoNext;
-      save();
-      render(false);
-      toast(S.set.autoNext ? '自动下一题：已开启（答对后跳下一题）' : '自动下一题：已关闭');
-      return;
-    }
     if (act === 'palette') { openPalette(); return; }
     if (act === 'settings') { openSettings(); return; }
     if (act === 'close-overlay') { closeOverlay(); return; }
@@ -991,9 +972,6 @@
     if (!t || !t.dataset) return;
     if (t.dataset.match !== undefined) {
       if (scratch.match) scratch.match[Number(t.dataset.match)] = t.value;
-    } else if (t.dataset.setting === 'autoNext') {
-      S.set.autoNext = !!t.checked;
-      save();
     }
   });
 

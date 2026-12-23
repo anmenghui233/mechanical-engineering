@@ -263,8 +263,6 @@ svg text { font-family: var(--serif); }
 }
 .iconbtn:hover { background: var(--oat); }
 .iconbtn.on { background: var(--deep); border-color: var(--ink); }
-.iconbtn.auto-toggle { font-size: 13.5px; padding: 4px 10px; }
-.iconbtn.auto-toggle.on { background: var(--olive); border-color: var(--olive); color: var(--bg); }
 
 .pline { height: 3px; background: var(--deep); margin: 10px 0 26px; overflow: hidden; }
 .pline i { display: block; height: 100%; background: var(--olive); }
@@ -451,12 +449,6 @@ mark { background: color-mix(in srgb, var(--p2) 80%, transparent); color: inheri
 .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1.5px solid var(--line); font-size: 16px; }
 .setting-row:last-child { border-bottom: none; }
 .setting-desc { font-size: 14px; color: var(--soft); }
-.switch { position: relative; width: 44px; height: 26px; flex: none; }
-.switch input { opacity: 0; width: 0; height: 0; }
-.switch span { position: absolute; inset: 0; border-radius: 99px; border: 1.5px solid var(--ink); background: transparent; cursor: pointer; }
-.switch span::after { content: ""; position: absolute; left: 3px; top: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--ink); transition: transform .15s; }
-.switch input:checked + span { background: var(--olive); border-color: var(--olive); }
-.switch input:checked + span::after { transform: translateX(17px); background: var(--bg); }
 
 .lightbox { position: fixed; inset: 0; z-index: 150; display: flex; align-items: center; justify-content: center; padding: 22px; background: rgba(20, 20, 19, .88); cursor: zoom-out; }
 .lightbox img { max-width: 96vw; max-height: 92vh; background: #fff; }
