@@ -3,9 +3,35 @@
 **网站制作：蓝🧢猫猫 (黯梦辉)、Deepseek V4-Flash (Mira)**
 anmenghui233@gmail.com
 
+由《机械工程题库答案及详解》（恋恋小嘴花，2025-07-04）PDF 解析生成的纯前端刷题站点。
+**不需要联网、不需要安装任何依赖**。已按 GitHub Pages 项目站点路径 `/mechanical-engineering/` 配置（见下）。
+
+## 部署到 GitHub Pages
+
+站点已按 GitHub Pages 的**项目站点**路径 `/mechanical-engineering/` 配置，所有资源引用改为绝对路径：
+`/mechanical-engineering/assets/css/style.css`、`/mechanical-engineering/assets/js/app.js`、`/mechanical-engineering/assets/img/...`
+
+1. 新建仓库 `mechanical-engineering`
+2. 把本目录的 `index.html` 和 `assets/` 推到仓库根目录
+3. 仓库 Settings → Pages → Build and deployment → Branch 选 `main`，目录选 `/ (root)`
+4. 访问 `https://<用户名>.github.io/mechanical-engineering/`
+
+## 本地预览
+
+资源路径是绝对路径 `/mechanical-engineering/...`，直接双击 `index.html`（file://）取不到 CSS/JS。
+本地预览时把本目录（或其副本）命名为 `mechanical-engineering` 放到站点根目录下，再起静态服务：
+
+```bash
+cd <站点根>
+python3 -m http.server 8000
+# 浏览器访问 http://localhost:8000/mechanical-engineering/
+```
+
+界面视觉参考《微积分与实分析复习册》：象牙纸底、衬线排版、墨线边框、陶土 / 橄榄 / 天蓝点缀，剪纸式纸页与圆点记录。
+
 ## 功能一览
 
-- **首页**：hero 引子 + 三视图插图、三层入口（刷题层 / 回顾层 / 检索层）、目录（5 章，含练习记录圆点）、剪纸式错题本 / 收藏 / 随机纸页
+- **首页**：hero 引子 + 三视图插图、三层入口（刷题层 / 回顾层 / 检索层）、目录（6 章，含练习记录圆点）、剪纸式错题本 / 收藏 / 随机纸页
 - **幻灯片式刷题**：一次一题，顶部进度条 + 题号 / 题型 / 题目 ID
 - **即点即判**：单选题、判断题点击即判；多选题勾选后「提交答案」；数值题、简答题输入后提交；匹配题逐项下拉选择
 - **判题反馈**：正确 / 错误高亮选项，显示正确答案；**每题都附「知识点详解」**（含详解配图）
@@ -37,7 +63,7 @@ anmenghui233@gmail.com
 ## 题库数据说明
 
 | 章节 | 题数 |
-|---|---|
+|---|---:|
 | 单选题 | 307 |
 | 多选题 | 350（其中 165 题只有 1 个正确答案；原题是「选择一项或多项」的不定项选择题） |
 | 判断题 | 263 |
@@ -56,7 +82,7 @@ anmenghui233@gmail.com
 ## 文件结构
 
 ```
-ROOT/
+delivery/
 ├── index.html              入口页面
 ├── README.md               本说明
 └── assets/
@@ -70,7 +96,6 @@ ROOT/
 
 《机械工程题库答案及详解》 · 恋恋小嘴花 · 2025-07-04
 （原 PDF：1188 页，1005 题，166 条详解标注）
-
 ## 视觉风格
 
 参考Claude大人的风格
