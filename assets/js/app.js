@@ -407,7 +407,7 @@
     h += '<div class="qstem">' + esc(q.s) + '</div>';
 
     if (q.si) {
-      h += '<figure class="qimg"><img src="mechanical-engineering/assets/img/' + q.si + '" alt="题目配图" data-zoom="' + q.si + '" loading="lazy"></figure>';
+      h += '<figure class="qimg"><img src="/mechanical-engineering/assets/img/' + q.si + '" alt="题目配图" data-zoom="' + q.si + '" loading="lazy"></figure>';
     }
 
     // 无答案提示
@@ -474,7 +474,7 @@
       }
       var body;
       if (o.i) {
-        body = '<img src="mechanical-engineering/assets/img/' + o.i + '" alt="选项 ' + LETTERS[i] + '" loading="lazy">' +
+        body = '<img src="/mechanical-engineering/assets/img/' + o.i + '" alt="选项 ' + LETTERS[i] + '" loading="lazy">' +
           '<span class="zoomlink" data-zoom="' + o.i + '">⤢ 查看大图</span>';
       } else if (o.t) {
         body = '<span class="opt-text">' + esc(o.t) + '</span>';
@@ -566,7 +566,7 @@
     if (q.e) h += '<div class="explain-body">' + esc(q.e) + '</div>';
     if (q.ei && q.ei.length) {
       h += '<div class="eximg">' + q.ei.map(function (f) {
-        return '<img src="mechanical-engineering/assets/img/' + f + '" alt="详解配图" data-zoom="' + f + '" loading="lazy">';
+        return '<img src="/mechanical-engineering/assets/img/' + f + '" alt="详解配图" data-zoom="' + f + '" loading="lazy">';
       }).join('') + '</div>';
     }
     h += '</div>';
