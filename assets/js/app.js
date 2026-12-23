@@ -146,6 +146,7 @@
   var cur = null;               // {sec, mode, ids, idx, qid}
   var scratch = { qid: null, sel: {}, match: [], text: '' };
   var peek = {};                // qid -> 1
+  var justAnswered = null;      // 本次进入该题后刚作答的结果 {qid, a, ok}，仅用于即时反馈
   var lastListKey = null;
   var lastList = null;
 
@@ -362,13 +363,17 @@
 
     if (scratch.qid !== qid) {
       scratch = { qid: qid, sel: {}, match: [], text: '' };
+      peek = {};
+      justAnswered = null;
       if (q.k === 'match') {
         scratch.match = (q.m || []).map(function () { return ''; });
       }
     }
+    if (justAnswered && justAnswered.qid !== qid) justAnswered = null;
 
     var rec = S.ans[qid] || null;
-    var answered = !!rec;
+    var attempted = (justAnswered && justAnswered.qid === qid) ? justAnswered : null;
+    var answered = !!attempted;
     var peeked = !!peek[qid];
     var isFav = S.fav.indexOf(qid) >= 0;
     var noAns = q.ok === false;
@@ -400,7 +405,7 @@
       '<span class="qno">第 ' + q.no + ' 题</span>' +
       '<span class="badge k-' + q.k + '">' + (KINDLABEL[q.k] || q.k) + '</span>' +
       '<span class="qid">ID ' + q.id + '</span>' +
-      (answered ? (rec.ok ? '<span class="qflag ok">✓ 已答对</span>' : '<span class="qflag bad">✗ 答错过</span>') : '') +
+      (rec ? '<span class="qflag">做过 ' + (rec.n || 1) + ' 次</span>' : '') +
     '</div>';
 
     h += '<div class="qstem">' + esc(q.s) + '</div>';
@@ -417,7 +422,7 @@
     }
 
     if (q.k === 'single' || q.k === 'multi' || q.k === 'judge') {
-      if (hasAnyOpt) h += optionsHTML(q, rec, answered);
+      if (hasAnyOpt) h += optionsHTML(q, attempted, answered);
       else h += '<div class="notice">⚠️ 该题的选项图片在原 PDF 中缺失，无法作答。</div>';
       if (q.k === 'multi' && !answered && hasAns(q)) {
         h += '<div class="submitrow">' +
@@ -429,12 +434,12 @@
         '</div>';
       }
     } else if (q.k === 'fill') {
-      h += fillHTML(q, rec, answered);
+      h += fillHTML(q, attempted, answered);
     } else if (q.k === 'match') {
-      h += matchHTML(q, rec, answered);
+      h += matchHTML(q, attempted, answered);
     }
 
-    if (answered) { h += feedbackHTML(q, rec); }
+    if (answered) { h += feedbackHTML(q, attempted); }
     else if (peeked) { h += peekHTML(q); }
 
     h += '<div class="pfoot">' +
@@ -599,14 +604,16 @@
     if (!cur) return;
     var q = BY_ID[cur.qid];
     if (!q || !hasAns(q)) return;
-    if (S.ans[q.id]) return;
 
     var ans = q.a || [];
     var ok;
     if (q.k === 'multi') ok = sameSet(ans, selArr);
     else ok = selArr.length === 1 && ans.length === 1 && selArr[0] === ans[0];
 
-    S.ans[q.id] = { a: selArr.slice(), ok: ok, t: Date.now() };
+    var prev = S.ans[q.id];
+    var n = (prev ? (prev.n || 1) : 0) + 1;
+    S.ans[q.id] = { a: selArr.slice(), ok: ok, t: Date.now(), n: n };
+    justAnswered = { qid: q.id, a: selArr.slice(), ok: ok };
     save();
     render(false);
   }
@@ -615,7 +622,7 @@
     if (!cur) return;
     var q = BY_ID[cur.qid];
     if (!q) return;
-    if (S.ans[q.id]) return;
+    if (justAnswered && justAnswered.qid === q.id) return;
     if (!hasAns(q)) { toast('本题在原 PDF 中未给出答案，无法判分'); return; }
 
     if (q.k === 'multi') {
@@ -644,7 +651,10 @@
     var v = input ? input.value : '';
     if (!String(v).trim()) { toast('请先输入答案'); return; }
     var ok = normStr(v) === normStr(q.a);
-    S.ans[q.id] = { a: String(v).trim(), ok: ok, t: Date.now() };
+    var prev = S.ans[q.id];
+    var n = (prev ? (prev.n || 1) : 0) + 1;
+    S.ans[q.id] = { a: String(v).trim(), ok: ok, t: Date.now(), n: n };
+    justAnswered = { qid: q.id, a: String(v).trim(), ok: ok };
     save();
     render(false);
   }
@@ -655,17 +665,19 @@
     var vals = (q.m || []).map(function (it, i) { return scratch.match[i] || ''; });
     if (vals.some(function (v) { return !v; })) { toast('还有未选择的项'); return; }
     var ok = vals.every(function (v, i) { return v === q.m[i][1]; });
-    S.ans[q.id] = { a: vals, ok: ok, t: Date.now() };
+    var prev = S.ans[q.id];
+    var n = (prev ? (prev.n || 1) : 0) + 1;
+    S.ans[q.id] = { a: vals, ok: ok, t: Date.now(), n: n };
+    justAnswered = { qid: q.id, a: vals, ok: ok };
     save();
     render(false);
   }
 
   function redoQuestion() {
     if (!cur) return;
-    delete S.ans[cur.qid];
+    justAnswered = null;
     delete peek[cur.qid];
     scratch = { qid: null, sel: {}, match: [], text: '' };
-    save();
     render(false);
   }
 
@@ -989,7 +1001,7 @@
     if (e.key === 'ArrowRight') { e.preventDefault(); goSibling(1); return; }
 
     var q = BY_ID[cur.qid];
-    var answered = !!S.ans[cur.qid];
+    var answered = !!(justAnswered && justAnswered.qid === cur.qid);
 
     if (e.key === 'Enter') {
       if (q && q.k === 'multi' && !answered) { e.preventDefault(); submitMulti(); return; }
